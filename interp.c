@@ -7,7 +7,7 @@
  *
  *              More mods Robert Bond, 12/86
  *		More mods by Alan Silverstein, 3-4/88, see list of changes.
- *		$Revision: 6.21 $
+ *		$Revision: 1.1 $
  */
 
 #define DEBUGDTS 1		/* REMOVE ME */
@@ -26,20 +26,7 @@
 #include <setjmp.h>
 #include <stdio.h>
 #include <ctype.h>
-
-extern int errno;		/* set by math functions */
-#ifdef BSD42
-#include <strings.h>
-#include <sys/time.h>
-#ifndef strchr
-#define strchr index
-#endif
-#else
-#include <time.h>
-#ifndef SYSIII
-#include <string.h>
-#endif
-#endif
+#include <errno.h>
 
 #include <curses.h>
 #include "sc.h"
@@ -1046,7 +1033,7 @@ double value;
     static char *prevstr = (char *)0;	/* previous result */
     static unsigned	prevlen = 0;
     char buff[FBUFLEN];		/* command line/return, not permanently alloc */
-    extern char *strchr();
+    /*extern char *strchr();*/
 
     if (!extfunc)    {
 	error ("Warning: external functions disabled; using %s value",
@@ -1314,9 +1301,13 @@ EvalAll () {
      repct = 1;
      (void) signal(SIGFPE, eval_fpe);
 
-     while ((lastcnt = RealEvalAll()) && (++repct <= propagation));
-     if((propagation>1)&& (lastcnt >0 ))
- 	    error("Still changing after %d iterations",propagation-1);
+     if (FANCY_RECALC)
+       dfs_recalc();
+     else {
+	 while ((lastcnt = RealEvalAll()) && (++repct <= propagation));
+	 if((propagation>1)&& (lastcnt >0 ))
+	   error("Still changing after %d iterations",propagation-1);
+     }
 
     (void) signal(SIGFPE, doquit);
 }
