@@ -1,3 +1,7 @@
+LATER CHANGES
+Norman Ramsey
+       Added depth-first search, dependency-based recalculation
+
 CHANGES BETWEEN 6.21 and 6.19
 Mark R. Rubin
 	-noted a problem using bison 1.16 (use any version but 1.16)
