@@ -25,15 +25,17 @@
 #include <signal.h>
 #include <setjmp.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <errno.h>
 
 #include <curses.h>
 #include "sc.h"
 
-#if defined(RE_COMP)
-char *re_comp();
-#endif
+#define _REGEX_RE_COMP
+#include <sys/types.h>
+#include <regex.h>
+
 #if defined(REGCMP)
 char *regcmp();
 char *regex();
@@ -575,15 +577,12 @@ double
 doston(s)
 char *s;
 {
-#ifndef _AIX
-      char *strtof();
-#endif
     double v;
 
     if (!s)
 	return((double)0);
 
-    (void)strtof(s, &v);
+    v = strtod(s, NULL);
     scxfree(s);
     return(v);
 }

@@ -226,7 +226,7 @@ LN=ln
 
 #########################################
 # Use this for BSD 4.3
-CFLAGS= -O -DBSD43 -DLINUX	#-O or -g
+CFLAGS= -O -DBSD43 -DLINUX -Wno-implicit-int	#-O or -g
 LDFLAGS=	# -lg might help if -g used in CFLAGS
 LIB=-lm -lcurses -ltermcap
 

@@ -35,6 +35,11 @@
 #include "sc.h"
 #include <ctype.h>
 
+#ifdef LINUX
+#include <term.h>
+#include <unistd.h>
+#endif
+
 #ifdef NONOTIMEOUT
 #define	notimeout(a1, a2)
 #endif
@@ -63,7 +68,7 @@ extern int VMS_read_raw;   /*sigh*/
 extern YYSTYPE yylval;
 #endif /* hpux */
 
-char *strtof();
+char *strtof_sc(char *, double *);
 
 jmp_buf wakeup;
 jmp_buf fpe_buf;
@@ -192,7 +197,7 @@ yylex ()
 	}
 	if (*p=='.' || *p == 'e' || *p == 'E') {
 	    ret = FNUMBER;
-	    p = strtof(nstart, &yylval.fval);
+	    p = strtof_sc(nstart, &yylval.fval);
 	} else {
 	    /* A NUMBER must hold at least MAXROW and MAXCOL */
 	    /* This is consistent with a short row and col in struct ent */
@@ -384,9 +389,8 @@ char dont_use[] = {
 	ctl('z'), 0
 };
 
-void
-charout(c)
-int c;
+int
+charout(int c)
 {
 	(void)putchar(c);
 }
@@ -655,7 +659,7 @@ int signo;
  */
 
 char *
-strtof(p, res)
+strtof_sc(p, res)
 register char *p;
 double *res;
 {

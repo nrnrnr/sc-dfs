@@ -1,3 +1,8 @@
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <errno.h>
+
 /*	SC	A Table Calculator
  *		Common definitions
  *
@@ -6,7 +11,7 @@
  *			University of Maryland
  *		R. Bond  12/86
  *		More mods by Alan Silverstein, 3-4/88, see list of changes.
- *		$Revision: 6.21 $
+ *		$Revision: 1.1 $
  *
  */
 
@@ -52,11 +57,11 @@
 # endif
 #endif
 
-#if (defined(BSD42) || defined(BSD43)) && !defined(strrchr)
+#if !defined(LINUX) && (defined(BSD42) || defined(BSD43)) && !defined(strrchr)
 #define strrchr rindex
 #endif
 
-#if (defined(BSD42) || defined(BSD43)) && !defined(strchr)
+#if !defined(LINUX) && (defined(BSD42) || defined(BSD43)) && !defined(strchr)
 #define strchr index
 #endif
 
@@ -211,11 +216,16 @@ struct enode {
 /* flag values */
 #define is_valid     0001
 #define is_changed   0002
-#define is_strexpr   0004
-#define is_leftflush 0010
-#define is_deleted   0020
-#define is_locked    0040
-#define is_label     0100
+#define is_strexpr   00004
+#define is_leftflush 00010
+#define is_deleted   00020
+#define is_locked    00040
+#define is_label     00100
+#define recalc_done  00200  /* set if cell has been recalculated this round */
+#define recalc_new   00400  
+   /* set if recalculation changed cell's value --- meaningful only when recalc_done */
+#define recalc_vis   01000  /* used for recalc depth-first search */
+			      
 
 /* cell error (1st generation (ERROR) or 2nd+ (INVALID)) */
 #define	CELLOK		0
@@ -300,6 +310,7 @@ extern	struct enode *new_var();
 extern	struct ent *lookat();
 extern	struct range *find_range();
 extern	void EvalAll();
+extern  int dfs_recalc(void);
 extern	void add_range();
 extern	void backcol();
 extern	void backrow();
@@ -418,9 +429,23 @@ extern	int collimit;
 
 #endif
 
-#if defined(BSD42) || defined(BSD43) && !defined(ultrix)
+
+#if !defined(LINUX) && (defined(BSD42) || defined(BSD43) && !defined(ultrix))
 #define	memcpy(dest, source, len)	bcopy(source, dest, (unsigned int)len);
 #define	memset(dest, zero, len)		bzero((dest), (unsigned int)(len));
 #else
 #include <memory.h>
 #endif
+
+#ifdef LINUX
+#include <sys/wait.h>
+#include <stdlib.h>
+#endif
+
+
+
+extern void RealEvalOne(struct ent *p, int i, int j, int *chgct);
+extern int yyparse(void);
+extern int yylex(void);
+extern double convert_date(int d, int m, int y);
+extern int visitrange(int minr, int minc, int maxr, int maxc);
